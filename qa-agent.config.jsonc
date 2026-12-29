@@ -59,13 +59,14 @@
   "ci": {
     // owner/name of the repository with the test workflows.
     "repo": "qaily/qaily-playwright-ts-framework",
-    "defaultRef": "main",
+    "defaultRef": "demo/qa-agent",
     // Suites "npx qa-agent ci run --suite <name>" can start.
     "suites": {
-      // "regression": { "workflow": "qa-tests-manual.yml", "envs": ["staging"], "categories": ["all", "ui:web"], "defaultCategory": "all", "defaultEnv": "staging", "defaultTag": "@regression" }
+      "regression": { "workflow": "tests.yml", "envs": ["qa", "stg"], "categories": ["ui:taskboard"], "defaultCategory": "ui:taskboard", "defaultEnv": "qa", "defaultTag": "@regression" },
+      "smoke": { "workflow": "tests.yml", "envs": ["qa", "stg"], "categories": ["ui:taskboard"], "defaultCategory": "ui:taskboard", "defaultEnv": "qa", "defaultTag": "@smoke" }
     },
     "nightlyWorkflow": "tests.yml",
-    "rerunWorkflow": "",
+    "rerunWorkflow": "tests.yml",
     "rerunCategories": [],
     "workflowTags": {},
     "artifactPattern": "last-run-{category}-{env}"

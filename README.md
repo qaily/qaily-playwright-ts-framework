@@ -100,6 +100,10 @@ report keeps its old data. Scheduled runs and pushes always deploy.
 Without S3 settings both jobs still work, and only the Website report is built: it shows the latest run, with its
 screenshots and traces published on the site.
 
+**Start runs with qa-agent:** `npx qa-agent ci run --suite smoke` (or `regression`, with `--env stg` for staging) and
+`npx qa-agent ci rerun-failed --run <run id>`. It needs a GitHub token in `.env` with **Actions: Read and write**. The
+demo nightly runs are not scheduled runs, so a rerun needs `--run`.
+
 ## Connect S3
 
 The bucket is configured in GitHub, not in the code. Anything in the repository variables ends up in the public site's

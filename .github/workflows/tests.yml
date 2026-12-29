@@ -16,9 +16,12 @@
 #
 # Run it by hand with "Deploy the site" unticked to update the data without redeploying GitHub Pages: the bucket copy
 # then shows the new run, the website copy keeps the old data.
+#
+# qa-agent starts this workflow too ("ci run", "ci rerun-failed"): its settings are `ci` in qa-agent.config.jsonc.
 name: Tests and report
-# Empty (push, pull request, schedule) keeps GitHub's default title.
-run-name: ${{ inputs.environment && format('Tests and report on {0}', inputs.environment) || '' }}
+# Empty (push, pull request, schedule) keeps GitHub's default title. qa-agent finds its reruns by this title:
+# "<name> - <category> on <environment> - <tag>[ - rerun <id>]".
+run-name: ${{ inputs.environment && format('Tests and report - {0} on {1} - {2}{3}', inputs.category, inputs.environment, inputs.tag || 'all tests', inputs.rerun_failed_run_id && format(' - rerun {0}', inputs.rerun_failed_run_id) || '') || '' }}
 
 on:
   push:
@@ -37,6 +40,20 @@ on:
         description: 'Deploy the site to GitHub Pages (untick to update only the bucket data)'
         type: boolean
         default: true
+      category:
+        description: 'Test category'
+        type: choice
+        options: ['ui:taskboard']
+        default: 'ui:taskboard'
+      tag:
+        description: 'Run only tests with this tag, e.g. @smoke (empty runs all)'
+        default: ''
+      log_level:
+        description: 'Sent by qa-agent; the tests do not use it'
+        default: error
+      rerun_failed_run_id:
+        description: 'Rerun only the failed tests of this run'
+        default: ''
 
 permissions:
   contents: read
@@ -51,6 +68,9 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to download the failed-test list of the run being rerun
     steps:
       - uses: actions/checkout@v4
 
@@ -61,9 +81,30 @@ jobs:
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+      - name: Get the failed tests of the run to rerun
+        if: inputs.rerun_failed_run_id
+        uses: actions/download-artifact@v4
+        with:
+          name: last-run-ui-taskboard-${{ inputs.environment }}
+          path: test-results
+          run-id: ${{ inputs.rerun_failed_run_id }}
+          github-token: ${{ github.token }}
+
+      - run: npx playwright test ${TAG:+--grep "$TAG"} ${RERUN_ID:+--last-failed --pass-with-no-tests}
         env:
           TEST_ENV: ${{ inputs.environment || 'qa' }}
+          TAG: ${{ inputs.tag }}
+          RERUN_ID: ${{ inputs.rerun_failed_run_id }}
+          # Not the default .last-run.json: upload-artifact skips hidden files.
+          PLAYWRIGHT_LAST_RUN_OUTPUT_FILE: test-results/last-run.json
+
+      # For "qa-agent ci rerun-failed". The name follows ci.artifactPattern in qa-agent.config.jsonc.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: last-run-ui-taskboard-${{ inputs.environment || 'qa' }}
+          path: test-results/last-run.json
+          if-no-files-found: ignore
 
       # [BOTH] Raw run folder (JSONL + attachments) to S3. The .sync-complete marker goes last: the report skips run
       # folders without it, so a half-uploaded run never shows up. Pull requests don't upload (forks have no access
