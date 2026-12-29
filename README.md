@@ -41,6 +41,14 @@ npm run report:serve    # → http://127.0.0.1:4173
 
 Run `npm test` a few times before `npm run report` to see history. `npm run app` opens the demo app on its own.
 
+## Environments
+
+Runs are labelled `qa` (the default) or `stg`: `TEST_ENV=stg npm test`, or the **environment** input when running the
+workflow by hand. Both use the local demo app.
+
+On the `demo/qa-agent` branch, `.github/workflows/demo-nightly.yml` on `main` runs both environments twice every night,
+one hour apart.
+
 ## Writing tests
 
 Tests use the fixtures in [`fixtures/test.ts`](fixtures/test.ts) and page objects in [`pages/`](pages/):

@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 3100;
+// qa or stg. Both run against the local demo app; the value tells the runs apart in the report.
+const environment = process.env.TEST_ENV || 'qa';
 
 export default defineConfig({
   testDir: './tests',
@@ -16,7 +18,7 @@ export default defineConfig({
       {
         outputDir: 'reports/data',
         // Shown on each run in the report; lanes in the report's settings can match them.
-        environment: process.env.CI ? 'ci' : 'local',
+        environment,
         category: 'ui:taskboard',
       },
     ],

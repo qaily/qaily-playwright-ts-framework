@@ -17,6 +17,8 @@
 # Run it by hand with "Deploy the site" unticked to update the data without redeploying GitHub Pages: the bucket copy
 # then shows the new run, the website copy keeps the old data.
 name: Tests and report
+# Empty (push, pull request, schedule) keeps GitHub's default title.
+run-name: ${{ inputs.environment && format('Tests and report on {0}', inputs.environment) || '' }}
 
 on:
   push:
@@ -26,6 +28,11 @@ on:
     - cron: '0 6 * * 1-5' # weekdays, so the dashboards have history
   workflow_dispatch:
     inputs:
+      environment:
+        description: 'Environment to run the tests on'
+        type: choice
+        options: [qa, stg]
+        default: qa
       deploy:
         description: 'Deploy the site to GitHub Pages (untick to update only the bucket data)'
         type: boolean
@@ -55,6 +62,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+        env:
+          TEST_ENV: ${{ inputs.environment || 'qa' }}
 
       # [BOTH] Raw run folder (JSONL + attachments) to S3. The .sync-complete marker goes last: the report skips run
       # folders without it, so a half-uploaded run never shows up. Pull requests don't upload (forks have no access
