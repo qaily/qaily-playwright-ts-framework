@@ -1,0 +1,37 @@
+# Nightly runs of the demo branch: qa and stg, then both again one hour later.
+# GitHub runs schedules only from the default branch, so this lives on main and starts tests.yml on the demo branch.
+# The schedule can start hours late; the one-hour gap holds anyway, because one job does both rounds.
+name: Demo nightly runs
+
+on:
+  schedule:
+    - cron: '7 0 * * *' # every night, 00:07 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  BRANCH: demo/qa-agent
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: First run (qa and stg)
+        run: |
+          for environment in qa stg; do
+            gh workflow run tests.yml --ref "$BRANCH" -f environment="$environment" -f deploy=false
+          done
+
+      - name: Wait one hour
+        run: sleep 3600
+
+      - name: Second run (qa and stg)
+        run: |
+          for environment in qa stg; do
+            gh workflow run tests.yml --ref "$BRANCH" -f environment="$environment" -f deploy=false
+          done
