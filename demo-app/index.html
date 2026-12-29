@@ -134,7 +134,7 @@
       );
       $('empty').hidden = state.tasks.length > 0;
       const left = state.tasks.filter((t) => !t.done).length;
-      $('counter').textContent = state.tasks.length ? `${left} ${left === 1 ? 'task' : 'tasks'} left` : '';
+      $('counter').textContent = state.tasks.length ? `${left} tasks left` : '';
       document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === state.filter)));
     }
 
@@ -143,7 +143,7 @@
       const name = $('name').value.trim();
       const code = $('code').value.trim();
       const error = $('sign-in-error');
-      if (!name) error.textContent = 'Enter your name';
+      if (!name) error.textContent = 'Name is required';
       else if (code !== '2468') error.textContent = 'Wrong workspace code';
       else {
         error.hidden = true;
