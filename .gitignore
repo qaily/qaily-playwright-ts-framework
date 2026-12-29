@@ -7,3 +7,12 @@ report-data/
 runs/
 site/
 .DS_Store
+
+# qa-agent
+.github/skills/qa-*
+.github/agents/qa-agent*
+.env
+.qa-agent/
+# qa-agent heal: Playwright CLI sessions, keep its config
+/.playwright/*
+!/.playwright/cli.config.json

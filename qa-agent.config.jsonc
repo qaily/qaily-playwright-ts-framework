@@ -1,0 +1,135 @@
+// qa-agent settings for this project. JSON with comments.
+// Every key and its default: npx qa-agent config show · validate: npx qa-agent config check
+// Docs: node_modules/@qa-agent/qa-agent/docs/configuration.md
+{
+  "$schema": "./node_modules/@qa-agent/qa-agent/schema/qa-agent.config.schema.json",
+
+  // File with the secrets (Jira, GitHub, S3, Teams, Slack) — see .env.example. Never commit it.
+  "envFile": ".env",
+
+  "project": {
+    "name": "qaily-playwright-ts-framework",
+    // IANA zone for dates and the nightly window; empty = this machine's zone.
+    "timeZone": "UTC",
+    // Local hours [from, to) in which a run counts as a nightly run.
+    // demo-nightly.yml (on main) is scheduled at 00:07 UTC; the window leaves room for GitHub's delay and the 1h gap.
+    "nightlyHours": [0, 12],
+    "branch": "demo/qa-agent",
+    // Empty: the Qaily HTML reporter records no run tag, and a run is analysed only when its tag equals this.
+    "tag": ""
+  },
+
+  // Test categories exactly as the reporter writes them (qaReporter category / QA_AGENT_CATEGORY).
+  // label: short name in summaries · channel: key in teams.channels · slackChannel: key in slack.channels · project: Playwright project fallback for heals
+  // bugType: key in jira.bugTypes
+  "categories": [
+    // { "id": "ui:web", "label": "WEB", "channel": "web", "project": "chromium", "bugType": "WEB" }
+    { "id": "ui:taskboard", "label": "TASKBOARD", "slackChannel": "test-ai", "project": "chromium" }
+  ],
+
+  // Environments exactly as the reporter writes them (compared case-insensitively).
+  "environments": ["qa", "stg"],
+  "defaultEnvironment": "qa",
+
+  // Report storage (S3 or S3-compatible). Credentials and endpoint live in the env file.
+  // prefix: the folder of the bucket that holds jsonl-report/, event-log/ and known-issues/.
+  "storage": { "bucket": "report-storage-eu", "prefix": "qaily-playwright-ts-framework" },
+
+  "jira": {
+    // "server" (Server / Data Center: JIRA_PERSONAL_TOKEN) or "cloud" (JIRA_EMAIL + JIRA_API_TOKEN).
+    "deployment": "cloud",
+    "url": "",
+    "projectKey": "QAA",
+    "bugIssueType": "Bug",
+    // Field holding the environment(s) of a bug, e.g. "customfield_10050" ("npx qa-agent jira fields --text env").
+    "environmentField": "",
+    "environmentValues": [],
+    // Optional: { "field": "customfield_…", "automated": { "id": "…" }, "manual": { "id": "…" } }
+    "testTypeField": null,
+    "acceptanceCriteriaField": "",
+    // Raw Jira fields added to every created bug, e.g. { "labels": ["automated-test"] }.
+    "createFields": {},
+    // Per bug type: summary prefix and extra fields, e.g. { "WEB": { "summaryPrefix": "WEB: ", "fields": { "components": [{ "name": "Web" }] } } }
+    "bugTypes": {},
+    "defaultBugType": "",
+    // Extra JQL for searches, e.g. "labels = automated-test".
+    "searchFilter": ""
+  },
+
+  "ci": {
+    // owner/name of the repository with the test workflows.
+    "repo": "qaily/qaily-playwright-ts-framework",
+    "defaultRef": "main",
+    // Suites "npx qa-agent ci run --suite <name>" can start.
+    "suites": {
+      // "regression": { "workflow": "qa-tests-manual.yml", "envs": ["staging"], "categories": ["all", "ui:web"], "defaultCategory": "all", "defaultEnv": "staging", "defaultTag": "@regression" }
+    },
+    "nightlyWorkflow": "tests.yml",
+    "rerunWorkflow": "",
+    "rerunCategories": [],
+    "workflowTags": {},
+    "artifactPattern": "last-run-{category}-{env}"
+  },
+
+  "teams": {
+    "tenantId": "",
+    "graphClientId": "",
+    // mode: "webhook" (plain URL in TEAMS_WEBHOOK_<KEY>), "flow" (Power Automate + Entra app) or "graph" (Microsoft Graph, "npx qa-agent teams login")
+    "channels": {
+      // "web": { "mode": "webhook" }
+    }
+  },
+
+  "slack": {
+    // mode: "webhook" (incoming webhook URL in SLACK_WEBHOOK_<KEY>) or "bot" (SLACK_BOT_TOKEN, plus the "channelId")
+    "channels": {
+      // #test-ai, posted by the app Testbot (invite it: /invite @Testbot)
+      "test-ai": { "mode": "bot", "channelId": "C08N66U24MT" }
+    }
+  },
+
+  "summary": {
+    "titleTemplate": "{label} test automation status — {date}",
+    "dateFormat": "MM/DD"
+  },
+
+  // What a bug created from an analysis issue quotes. All optional — empty means only the generic facts.
+  "bugContext": {
+    // The signed-in user, written by fixtures/logs.ts: bugs get a "User: …" pre-condition line.
+    "idLabel": "User",
+    "idPatterns": ["USER: (.+)"],
+    "notCreatedNote": "",
+    // anyUrlPattern: failed calls of the app's API go to the bug's "Network Error" section. No urlPattern: our steps
+    // are written by hand, not rendered from a create request.
+    "request": { "urlPattern": "", "anyUrlPattern": "/api/", "fields": [], "label": "object" },
+    "titleStripPatterns": [],
+    "titleKeywords": ["Create", "Edit", "Delete", "Cancel", "Duplicate"],
+    "footer": "_This ticket was created automatically from test results by qa-agent. Please don't blame me, I am just a 🤖._"
+  },
+
+  "analyse": {
+    // Words too common in your error messages to tell known issues apart (e.g. your main object).
+    "stopWords": []
+  },
+
+  // Settings of the qa-agent Playwright fixtures (qaFixtures).
+  "fixtures": {
+    "networkLog": { "pathContains": [], "excludePaths": [], "minStatus": 400 },
+    "debugLog": { "contextKeys": ["LOGIN URL"] }
+  },
+
+  // Healer settings — "npx qa-agent heal setup" fills them from your repo.
+  "heal": {
+    "$comment": "qa-agent healer settings; all keys and defaults: npx qa-agent heal config",
+    "codeDirs": ["tests", "fixtures", "pages"],
+    "defaultProject": "chromium",
+    "projects": [
+      {
+        "pattern": "tests/",
+        "project": "chromium"
+      }
+    ],
+    "dotenv": ".env",
+    "knownNoise": []
+  }
+}

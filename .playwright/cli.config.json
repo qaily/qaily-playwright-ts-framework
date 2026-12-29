@@ -1,0 +1,4 @@
+{
+  "testIdAttribute": "data-testid",
+  "redactUrlParams": ["token", "access_token", "id_token", "refresh_token", "code", "session_state", "client_secret", "password"]
+}

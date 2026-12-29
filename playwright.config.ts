@@ -4,8 +4,24 @@ const port = 3100;
 // qa or stg. Both run against the local demo app, whose server gets the value too and can behave differently.
 const environment = process.env.TEST_ENV || 'qa';
 
+// Set only by the healer: PW_HEAL_VIDEO=1 records an annotated video of the rerun, 'debug' a plain one.
+const size = { width: 1280, height: 720 };
+const healVideo =
+  process.env.PW_HEAL_VIDEO === '1'
+    ? {
+        mode: 'on' as const,
+        size,
+        show: { actions: { position: 'top-left' as const }, test: { position: 'top-right' as const } },
+      }
+    : process.env.PW_HEAL_VIDEO === 'debug'
+      ? { mode: 'on' as const, size }
+      : undefined;
+
 export default defineConfig({
   testDir: './tests',
+  expect: {
+    timeout: Number(process.env.PW_EXPECT_TIMEOUT) || 5_000,
+  },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -31,7 +47,8 @@ export default defineConfig({
     screenshot: 'on',
     trace: 'on',
     // A missing element fails with the action's own error, not a bare test timeout.
-    actionTimeout: 10_000,
+    actionTimeout: Number(process.env.PW_ACTION_TIMEOUT) || 10_000,
+    ...(healVideo && { video: healVideo }),
   },
   webServer: {
     command: 'node scripts/serve-demo-app.mjs',
