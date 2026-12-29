@@ -155,9 +155,9 @@
       error.hidden = false;
     });
 
-    $('sign-out').addEventListener('click', () => {
-      // Demo difference between environments: Sign out does nothing on stg.
-      if (window.APP_ENV === 'stg') return;
+    $('sign-out').addEventListener('click', async () => {
+      const response = await fetch('/api/sign-out', { method: 'POST' });
+      if (!response.ok) return;
       state.user = null;
       $('name').value = '';
       $('code').value = '';

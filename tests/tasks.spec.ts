@@ -1,8 +1,8 @@
-import { test, expect } from '../fixtures/test';
+import { test } from '../fixtures/test';
 
 test.describe('Task lifecycle', () => {
   test('adds a task', { tag: ['@smoke'] }, async ({ signedIn: tasks }) => {
-    await expect(tasks.empty).toBeVisible();
+    await tasks.expectEmpty();
     await tasks.add('Write release notes');
     await tasks.expectTasks(['Write release notes']);
     await tasks.expectCounter('1 task left');
@@ -22,7 +22,7 @@ test.describe('Task lifecycle', () => {
 
   test('ignores an empty task', { tag: ['@regression'] }, async ({ signedIn: tasks }) => {
     await tasks.add('Plan sprint');
-    await tasks.newTask.press('Enter');
+    await tasks.submitEmpty();
     await tasks.expectTasks(['Plan sprint']);
   });
 });

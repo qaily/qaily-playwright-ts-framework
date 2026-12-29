@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 3100;
-// qa or stg. Both run against the local demo app, which gets the value too and can behave differently.
+// qa or stg. Both run against the local demo app, whose server gets the value too and can behave differently.
 const environment = process.env.TEST_ENV || 'qa';
 
 export default defineConfig({
@@ -30,6 +30,8 @@ export default defineConfig({
     // A screenshot and a trace for every test, so the report always has images and traces to show.
     screenshot: 'on',
     trace: 'on',
+    // A missing element fails with the action's own error, not a bare test timeout.
+    actionTimeout: 10_000,
   },
   webServer: {
     command: 'node scripts/serve-demo-app.mjs',

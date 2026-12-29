@@ -44,8 +44,8 @@ Run `npm test` a few times before `npm run report` to see history. `npm run app`
 ## Environments
 
 Runs are labelled `qa` (the default) or `stg`: `TEST_ENV=stg npm test`, or the **environment** input when running the
-workflow by hand. Both use the local demo app. On the `demo/qa-agent` branch, Sign out is broken on `stg` on purpose, so
-the two environments give different results. A demo app server that is already running keeps the environment it was
+workflow by hand. Both use the local demo app. On the `demo/qa-agent` branch, the sign-out API (`POST /api/sign-out`)
+returns 500 on `stg` on purpose, so the two environments give different results. A demo app server that is already running keeps the environment it was
 started with.
 
 On the `demo/qa-agent` branch, `.github/workflows/demo-nightly.yml` on `main` runs both environments twice every night,
@@ -70,7 +70,11 @@ test.describe('Task lifecycle', () => {
 Page object methods wrap their actions in `step(feature, area, title, body)` from [`pages/step.ts`](pages/step.ts). It
 labels the step for the heat map: Component is `Taskboard`, Scenario is the test's `describe` title, and Feature and
 Area come from the call. Add a row to [`coverage/matrix.csv`](coverage/matrix.csv) for each area you plan to cover;
-rows no test reaches show as gaps.
+rows no test reaches show as gaps. Checks that don't belong on the heat map use plain `test.step`.
+
+For readable failures, give each `expect` a message saying what should have happened, and each locator a name with
+`.describe()`. [`fixtures/logs.ts`](fixtures/logs.ts) records the login URL, the user and failed `/api/` calls of every
+test, for bug reports.
 
 Every test records a screenshot and a trace, so the report always has something to show.
 `Activity › loads activity from a slow backend` is **flaky on purpose** (it waits 2 s for a load that takes up to
