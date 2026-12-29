@@ -8,13 +8,16 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../demo-app/', import.meta.url));
 const port = Number(process.env.PORT ?? 3100);
+// Tells the page which environment it is "deployed" on (window.APP_ENV).
+const appEnv = `<script>window.APP_ENV = ${JSON.stringify(process.env.TEST_ENV || 'qa')};</script>`;
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
 
 createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url ?? '/', 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   const file = join(root, path.endsWith('/') ? `${path}index.html` : path);
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (extname(file) === '.html') body = body.toString().replace('<head>', `<head>${appEnv}`);
     res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
     res.end(body);
   } catch {

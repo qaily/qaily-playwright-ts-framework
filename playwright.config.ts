@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 3100;
-// qa or stg. Both run against the local demo app; the value tells the runs apart in the report.
+// qa or stg. Both run against the local demo app, which gets the value too and can behave differently.
 const environment = process.env.TEST_ENV || 'qa';
 
 export default defineConfig({
@@ -35,7 +35,7 @@ export default defineConfig({
     command: 'node scripts/serve-demo-app.mjs',
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
-    env: { PORT: String(port) },
+    env: { PORT: String(port), TEST_ENV: environment },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

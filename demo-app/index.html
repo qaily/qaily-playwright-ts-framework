@@ -156,6 +156,8 @@
     });
 
     $('sign-out').addEventListener('click', () => {
+      // Demo difference between environments: Sign out does nothing on stg.
+      if (window.APP_ENV === 'stg') return;
       state.user = null;
       $('name').value = '';
       $('code').value = '';
