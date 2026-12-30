@@ -1,8 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const port = 3100;
 // qa or stg. Both run against the local demo app, whose server gets the value too and can behave differently.
 const environment = process.env.TEST_ENV || 'qa';
+// Each environment has its own address, so QA Hub can tell from the address which one a tester has open.
+const port = environment === 'stg' ? 3101 : 3100;
 
 // Set only by the healer: PW_HEAL_VIDEO=1 records an annotated video of the rerun, 'debug' a plain one.
 const size = { width: 1280, height: 720 };

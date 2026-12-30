@@ -20,7 +20,7 @@ services.
 ## Layout
 
 ```
-demo-app/              the app under test (one HTML file), served on http://127.0.0.1:3100
+demo-app/              the app under test (one HTML file), served on http://127.0.0.1:3100 (stg: 3101)
 pages/                 page objects; pages/step.ts labels each step for the heat map
 fixtures/test.ts       test fixtures: page objects and a signed-in user
 tests/                 the specs

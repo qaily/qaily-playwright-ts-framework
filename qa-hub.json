@@ -1,0 +1,8 @@
+{
+  "project": "Taskboard",
+  "environments": {
+    "qa": { "urls": ["http://127.0.0.1:3100"], "env": { "TEST_ENV": "qa" } },
+    "stg": { "urls": ["http://127.0.0.1:3101"], "env": { "TEST_ENV": "stg" } }
+  },
+  "results": "https://qaily.github.io/qaily-playwright-ts-framework/data"
+}
